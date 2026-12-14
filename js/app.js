@@ -74,6 +74,8 @@ const Quiosco = (function () {
         btnSiguiente.disabled = !estado.metodo;
       } else if (pantalla === 'recarga') {
         btnSiguiente.disabled = !estado.tarjetaLeida || estado.montoRecarga <= 0;
+      } else if (pantalla === 'boletos') {
+        btnSiguiente.disabled = totalCantidadBoletos() <= 0;
       }
     }
 
@@ -86,6 +88,7 @@ const Quiosco = (function () {
     const mensajes = {
       inicio: 'Paso 1: toca "Recargar tarjeta" o "Comprar boleto único" y luego presiona "Siguiente". El lector de tarjetas está debajo de la pantalla.',
       recarga: 'Paso 2: espera a que la tarjeta sea leída, elige un monto ($2, $5, $10 o $20) y toca "Siguiente".',
+      boletos: 'Paso 2: usa los botones − y + para elegir cuántos boletos necesitas y luego presiona "Siguiente".',
       pago: 'Paso 3: revisa el resumen y el total a pagar; si todo está correcto, toca "Confirmar pago".',
       procesando: 'Espera unos segundos mientras se procesa el pago.',
       exito: 'El pago se completó. Presiona "Finalizar" para volver al inicio.'
@@ -166,15 +169,60 @@ const Quiosco = (function () {
     }
   }
 
+  function totalCantidadBoletos() {
+    return Number(estado.boletosNormal || 0) + Number(estado.boletosReducida || 0);
+  }
+
   function calcularTotalBoletos() {
     const normal = Number(estado.boletosNormal || 0);
     const reducida = Number(estado.boletosReducida || 0);
     return Math.round((normal * PRECIO_NORMAL + reducida * PRECIO_REDUCIDA) * 100) / 100;
   }
 
+  // HU4: Actualiza cantidades, subtotales y resumen azul en Paso 2 Boletos.
+  function actualizarPaso2Boletos() {
+    const normal = Number(estado.boletosNormal || 0);
+    const reducida = Number(estado.boletosReducida || 0);
+    const totalBoletos = totalCantidadBoletos();
+    const totalDinero = calcularTotalBoletos();
+
+    const cantNormalEl = document.getElementById('cantidad-normal');
+    const cantReducidaEl = document.getElementById('cantidad-reducida');
+    const subNormalEl = document.getElementById('subtotal-normal');
+    const subReducidaEl = document.getElementById('subtotal-reducida');
+    const btnMenosNormal = document.getElementById('btn-menos-normal');
+    const btnMenosReducida = document.getElementById('btn-menos-reducida');
+    const resBoletos = document.getElementById('resumen-total-boletos');
+    const resDinero = document.getElementById('resumen-total-dinero');
+    const resVacio = document.getElementById('resumen-vacio');
+    const textoNota = document.getElementById('texto-nota-boletos');
+
+    if (cantNormalEl) cantNormalEl.textContent = String(normal);
+    if (cantReducidaEl) cantReducidaEl.textContent = String(reducida);
+    if (subNormalEl) subNormalEl.textContent = formatearDinero(normal * PRECIO_NORMAL);
+    if (subReducidaEl) subReducidaEl.textContent = formatearDinero(reducida * PRECIO_REDUCIDA);
+    if (btnMenosNormal) btnMenosNormal.disabled = normal <= 0;
+    if (btnMenosReducida) btnMenosReducida.disabled = reducida <= 0;
+    if (resBoletos) resBoletos.textContent = String(totalBoletos);
+    if (resDinero) resDinero.textContent = formatearDinero(totalDinero);
+    if (resVacio) resVacio.hidden = totalBoletos > 0;
+    if (textoNota) {
+      textoNota.textContent = totalBoletos > 0
+        ? 'Revisa tu selección y presiona Siguiente para continuar.'
+        : 'Selecciona al menos un boleto para continuar.';
+    }
+
+    const btnSiguiente = document.getElementById('btn-siguiente');
+    if (btnSiguiente && pantallaDeLaUrl() === 'boletos') {
+      btnSiguiente.disabled = totalBoletos <= 0;
+    }
+  }
+
   function actualizarPaso3Pago() {
     // Si alguien llega a #/pago sin selección guardada, lo regresamos al inicio.
-    if (!estado.metodo || (estado.metodo === 'recarga' && estado.montoRecarga <= 0)) {
+    const sinRecarga = estado.metodo === 'recarga' && estado.montoRecarga <= 0;
+    const sinBoletos = estado.metodo === 'boleto' && totalCantidadBoletos() <= 0;
+    if (!estado.metodo || sinRecarga || sinBoletos) {
       irA('inicio');
       return;
     }
@@ -201,6 +249,27 @@ const Quiosco = (function () {
       }
       if (totalValor) totalValor.textContent = formatearDinero(monto);
       if (totalDesc) totalDesc.textContent = 'Monto de recarga';
+    } else if (estado.metodo === 'boleto') {
+      const normal = Number(estado.boletosNormal || 0);
+      const reducida = Number(estado.boletosReducida || 0);
+      const totalBoletos = totalCantidadBoletos();
+      const total = calcularTotalBoletos();
+      const etiquetaCantidad = totalBoletos === 1 ? '1 boleto' : totalBoletos + ' boletos';
+      let filas = '<p class="etiqueta-total">Comprar boleto único</p>';
+
+      if (normal > 0) {
+        filas += '<div class="pago-fila"><span>' + normal + ' × Tarifa Normal ($0.35 c/u)</span><strong>' + formatearDinero(normal * PRECIO_NORMAL) + '</strong></div>';
+      }
+      if (reducida > 0) {
+        filas += '<div class="pago-fila"><span>' + reducida + ' × Tarifa Reducida ($0.17 c/u)</span><strong>' + formatearDinero(reducida * PRECIO_REDUCIDA) + '</strong></div>';
+      }
+      filas += '<div class="pago-fila"><span>Total de boletos</span><strong>' + etiquetaCantidad + '</strong></div>';
+
+      if (titulo) titulo.textContent = 'Paso 3: Confirma y paga tus boletos';
+      if (subtitulo) subtitulo.textContent = 'Revisa las cantidades y las tarifas antes de realizar el pago.';
+      if (detalle) detalle.innerHTML = filas;
+      if (totalValor) totalValor.textContent = formatearDinero(total);
+      if (totalDesc) totalDesc.textContent = etiquetaCantidad + ' · Viaje individual';
     }
   }
 
@@ -296,6 +365,8 @@ const Quiosco = (function () {
       actualizarPaso1();
     } else if (nombre === 'recarga') {
       iniciarLecturaTarjeta();
+    } else if (nombre === 'boletos') {
+      actualizarPaso2Boletos();
     } else if (nombre === 'pago') {
       actualizarPaso3Pago();
     } else if (nombre === 'exito') {
@@ -337,13 +408,29 @@ const Quiosco = (function () {
       });
     });
 
+    document.querySelectorAll('.boton-cantidad').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const tarifa = btn.dataset.tarifa;
+        const delta = Number(btn.dataset.delta);
+        const clave = tarifa === 'normal' ? 'boletosNormal' : 'boletosReducida';
+        const siguiente = Math.max(0, Math.min(10, Number(estado[clave] || 0) + delta));
+        estado[clave] = siguiente;
+        guardarEstado();
+        actualizarPaso2Boletos();
+      });
+    });
+
     const btnSiguiente = document.getElementById('btn-siguiente');
     if (btnSiguiente) {
       btnSiguiente.addEventListener('click', function () {
         const actual = pantallaDeLaUrl();
         if (actual === 'inicio' && estado.metodo === 'recarga') {
           irA('recarga');
+        } else if (actual === 'inicio' && estado.metodo === 'boleto') {
+          irA('boletos');
         } else if (actual === 'recarga' && estado.montoRecarga > 0) {
+          irA('pago');
+        } else if (actual === 'boletos' && totalCantidadBoletos() > 0) {
           irA('pago');
         }
       });
@@ -353,7 +440,7 @@ const Quiosco = (function () {
     if (btnAtras) {
       btnAtras.addEventListener('click', function () {
         const actual = pantallaDeLaUrl();
-        if (actual === 'recarga') {
+        if (actual === 'recarga' || actual === 'boletos') {
           irA('inicio');
         } else if (actual === 'pago') {
           irA(estado.metodo === 'boleto' ? 'boletos' : 'recarga');

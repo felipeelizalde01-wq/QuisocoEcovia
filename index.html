@@ -165,6 +165,74 @@
       </div>
     </section>
 
+    <!-- ==================== HU4: PASO 2 — COMPRAR BOLETO ÚNICO ==================== -->
+    <section data-pantalla="boletos" aria-labelledby="titulo-boletos">
+      <div class="encabezado-pantalla">
+        <h2 id="titulo-boletos">Paso 2: ¿Cuántos boletos necesitas?</h2>
+        <p class="subtitulo">Usa − y + para elegir la cantidad de cada tarifa.</p>
+      </div>
+
+      <div class="layout-boletos">
+        <div>
+          <div class="lista-tarifas">
+            <div class="fila-tarifa">
+              <div class="info-tarifa">
+                <p class="titulo-tarifa">Tarifa Normal</p>
+                <p class="precio-tarifa">$0.35 c/u</p>
+                <p class="texto-secundario">Por boleto</p>
+              </div>
+              <div class="contador-tarifa" role="group" aria-label="Cantidad Tarifa Normal">
+                <button type="button" class="boton-cantidad" id="btn-menos-normal" data-tarifa="normal" data-delta="-1" aria-label="Restar un boleto de Tarifa Normal" disabled>−</button>
+                <span class="cantidad-valor" id="cantidad-normal" aria-live="polite">0</span>
+                <button type="button" class="boton-cantidad" id="btn-mas-normal" data-tarifa="normal" data-delta="1" aria-label="Sumar un boleto de Tarifa Normal">+</button>
+              </div>
+              <div class="subtotal-tarifa">
+                <p class="texto-secundario">Subtotal</p>
+                <p class="precio-tarifa" id="subtotal-normal">$0.00</p>
+              </div>
+            </div>
+
+            <div class="fila-tarifa">
+              <div class="info-tarifa">
+                <p class="titulo-tarifa">Tarifa Reducida (Estudiante/3ra edad)</p>
+                <p class="precio-tarifa">$0.17 c/u</p>
+                <p class="texto-secundario">Por boleto</p>
+              </div>
+              <div class="contador-tarifa" role="group" aria-label="Cantidad Tarifa Reducida">
+                <button type="button" class="boton-cantidad" id="btn-menos-reducida" data-tarifa="reducida" data-delta="-1" aria-label="Restar un boleto de Tarifa Reducida" disabled>−</button>
+                <span class="cantidad-valor" id="cantidad-reducida" aria-live="polite">0</span>
+                <button type="button" class="boton-cantidad" id="btn-mas-reducida" data-tarifa="reducida" data-delta="1" aria-label="Sumar un boleto de Tarifa Reducida">+</button>
+              </div>
+              <div class="subtotal-tarifa">
+                <p class="texto-secundario">Subtotal</p>
+                <p class="precio-tarifa" id="subtotal-reducida">$0.00</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="nota-boletos" id="nota-boletos" role="status" aria-live="polite">
+            <span aria-hidden="true">ⓘ</span>
+            <span id="texto-nota-boletos">Selecciona al menos un boleto para continuar.</span>
+          </p>
+        </div>
+
+        <aside class="tarjeta-resumen-azul" aria-label="Resumen de boletos">
+          <div>
+            <p class="tarjeta-metodo-titulo" style="color: var(--color-on-primary);">Resumen</p>
+            <div class="resumen-linea">
+              <span>Total de boletos</span>
+              <strong id="resumen-total-boletos">0</strong>
+            </div>
+          </div>
+          <div>
+            <p class="etiqueta-total">TOTAL A PAGAR</p>
+            <p class="monto-total-grande" id="resumen-total-dinero">$0.00</p>
+            <p id="resumen-vacio" class="texto-secundario" style="color: var(--color-on-primary);">Aún no has agregado boletos.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- ==================== HU3: PASO 3 — CONFIRMA Y PAGA ==================== -->
     <section data-pantalla="pago" aria-labelledby="titulo-pago">
       <div class="encabezado-pantalla">
