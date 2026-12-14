@@ -164,6 +164,58 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== HU3: PASO 3 — CONFIRMA Y PAGA ==================== -->
+    <section data-pantalla="pago" aria-labelledby="titulo-pago">
+      <div class="encabezado-pantalla">
+        <h2 id="titulo-pago">Paso 3: Confirma y paga tu recarga</h2>
+        <p class="subtitulo" id="subtitulo-pago">Revisa el monto antes de realizar el pago.</p>
+      </div>
+
+      <div class="tarjeta-pago-doble">
+        <div class="pago-detalle-lista" id="pago-detalle">
+          <!-- Se completa dinámicamente según el método guardado en localStorage -->
+        </div>
+        <div class="pago-total-bloque">
+          <p class="etiqueta-total">TOTAL A PAGAR</p>
+          <p class="monto-total-grande" id="pago-total-valor">$0.00</p>
+          <p class="subtitulo" id="pago-total-desc" style="color: var(--color-on-primary);">Monto de recarga</p>
+        </div>
+      </div>
+
+      <div class="zona-confirmacion">
+        <button type="button" class="boton principal boton-confirmar" id="btn-confirmar-pago">
+          ✓ Confirmar pago
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PROCESANDO TU PAGO ==================== -->
+    <section data-pantalla="procesando" aria-labelledby="titulo-procesando">
+      <div class="pantalla-centrada" role="status" aria-live="polite">
+        <div class="spinner-grande" aria-hidden="true">
+          <span class="spinner"></span>
+        </div>
+        <h2 id="titulo-procesando">Procesando tu pago...</h2>
+        <p class="subtitulo">No muevas el dinero ni la tarjeta del lector. Esto tarda solo unos segundos.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ¡PAGO EXITOSO! ==================== -->
+    <section data-pantalla="exito" aria-labelledby="titulo-exito">
+      <div class="pantalla-centrada">
+        <div class="icono-exito" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+            <circle cx="21" cy="21" r="18" stroke="currentColor" stroke-width="2.5"/>
+            <polyline points="13,21 18.5,26.5 29,16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 id="titulo-exito">¡Pago exitoso!</h2>
+        <p class="subtitulo" id="subtitulo-exito">Tu tarjeta fue recargada. Retírala del lector.</p>
+        <p class="pildora-info" id="resumen-exito">Nuevo saldo en tarjeta ****4521: $0.50</p>
+        <button type="button" class="boton principal boton-confirmar" id="btn-finalizar">Finalizar</button>
+      </div>
+    </section>
   </main>
 
   <!-- Barra inferior fija (Memoria Espacial: Atrás izquierda, Cancelar centro, Siguiente derecha) -->

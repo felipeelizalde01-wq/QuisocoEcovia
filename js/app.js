@@ -1,23 +1,22 @@
 /* Lógica principal y navegación del Quiosco de Autoatención y Recarga Ecovía.
-   Cada pantalla es una <section data-pantalla="nombre"> en index.html. */
+   Cada pantalla es una <section data-pantalla="nombre"> en index.html.
+   El estado y el saldo simulado se guardan en localStorage a través de js/datos.js (HU3). */
 
 const Quiosco = (function () {
-  const SALDO_INICIAL = 0.5;
+  const PRECIO_NORMAL = 0.35;
+  const PRECIO_REDUCIDA = 0.17;
   let temporizadorLectura = null;
+  let temporizadorProceso = null;
 
-  // Estado de la operación actual en memoria.
-  const estado = {
-    metodo: null,
-    montoRecarga: 0,
-    tarjetaLeida: false
-  };
+  // Cargamos la operación guardada para que sobreviva entre pantallas y recargas (HU3).
+  let estado = Datos.obtenerOperacion();
 
   function formatearDinero(valor) {
     return '$' + Number(valor || 0).toFixed(2);
   }
 
-  function obtenerSaldoTarjeta() {
-    return Number(Datos.leer('saldoTarjeta', SALDO_INICIAL));
+  function guardarEstado() {
+    Datos.guardarOperacion(estado);
   }
 
   function pantallas() {
@@ -86,7 +85,10 @@ const Quiosco = (function () {
     if (!texto) return;
     const mensajes = {
       inicio: 'Paso 1: toca "Recargar tarjeta" o "Comprar boleto único" y luego presiona "Siguiente". El lector de tarjetas está debajo de la pantalla.',
-      recarga: 'Paso 2: espera a que la tarjeta sea leída, elige un monto ($2, $5, $10 o $20) y toca "Siguiente".'
+      recarga: 'Paso 2: espera a que la tarjeta sea leída, elige un monto ($2, $5, $10 o $20) y toca "Siguiente".',
+      pago: 'Paso 3: revisa el resumen y el total a pagar; si todo está correcto, toca "Confirmar pago".',
+      procesando: 'Espera unos segundos mientras se procesa el pago.',
+      exito: 'El pago se completó. Presiona "Finalizar" para volver al inicio.'
     };
     texto.textContent = mensajes[pantalla] || mensajes.inicio;
   }
@@ -103,7 +105,6 @@ const Quiosco = (function () {
     }
   }
 
-  // HU2: Simula la lectura de la tarjeta y habilita los montos $2, $5, $10 y $20.
   function iniciarLecturaTarjeta() {
     if (temporizadorLectura) {
       clearTimeout(temporizadorLectura);
@@ -128,6 +129,7 @@ const Quiosco = (function () {
 
     temporizadorLectura = setTimeout(function () {
       estado.tarjetaLeida = true;
+      guardarEstado();
       if (bannerLeyendo) bannerLeyendo.hidden = true;
       if (bannerLeida) bannerLeida.hidden = false;
       botonesMonto.forEach(function (b) { b.disabled = false; });
@@ -136,7 +138,7 @@ const Quiosco = (function () {
   }
 
   function actualizarPaso2Recarga() {
-    const saldo = obtenerSaldoTarjeta();
+    const saldo = Datos.obtenerSaldoTarjeta();
     const textoTarjeta = document.getElementById('texto-tarjeta-leida');
     const textoDespues = document.getElementById('texto-saldo-despues');
     const valorMonto = document.getElementById('valor-monto-recarga');
@@ -164,14 +166,125 @@ const Quiosco = (function () {
     }
   }
 
+  function calcularTotalBoletos() {
+    const normal = Number(estado.boletosNormal || 0);
+    const reducida = Number(estado.boletosReducida || 0);
+    return Math.round((normal * PRECIO_NORMAL + reducida * PRECIO_REDUCIDA) * 100) / 100;
+  }
+
+  function actualizarPaso3Pago() {
+    // Si alguien llega a #/pago sin selección guardada, lo regresamos al inicio.
+    if (!estado.metodo || (estado.metodo === 'recarga' && estado.montoRecarga <= 0)) {
+      irA('inicio');
+      return;
+    }
+
+    const titulo = document.getElementById('titulo-pago');
+    const subtitulo = document.getElementById('subtitulo-pago');
+    const detalle = document.getElementById('pago-detalle');
+    const totalValor = document.getElementById('pago-total-valor');
+    const totalDesc = document.getElementById('pago-total-desc');
+
+    if (estado.metodo === 'recarga') {
+      const saldoInicial = Datos.obtenerSaldoTarjeta();
+      const monto = Number(estado.montoRecarga);
+      const saldoDespues = saldoInicial + monto;
+
+      if (titulo) titulo.textContent = 'Paso 3: Confirma y paga tu recarga';
+      if (subtitulo) subtitulo.textContent = 'Revisa el monto antes de realizar el pago.';
+      if (detalle) {
+        detalle.innerHTML =
+          '<p class="etiqueta-total">Recargar tarjeta</p>' +
+          '<p class="tarjeta-metodo-titulo" style="color: var(--color-on-primary);">Tarjeta ****4521</p>' +
+          '<div class="pago-fila"><span>Saldo inicial</span><strong>' + formatearDinero(saldoInicial) + '</strong></div>' +
+          '<div class="pago-fila"><span>Saldo después de recargar</span><strong>' + formatearDinero(saldoDespues) + '</strong></div>';
+      }
+      if (totalValor) totalValor.textContent = formatearDinero(monto);
+      if (totalDesc) totalDesc.textContent = 'Monto de recarga';
+    }
+  }
+
+  function confirmarPago() {
+    if (temporizadorProceso) {
+      clearTimeout(temporizadorProceso);
+      temporizadorProceso = null;
+    }
+
+    let resumen = null;
+    if (estado.metodo === 'recarga') {
+      const saldoAnterior = Datos.obtenerSaldoTarjeta();
+      const monto = Number(estado.montoRecarga);
+      const nuevoSaldo = Datos.guardarSaldoTarjeta(saldoAnterior + monto);
+      resumen = {
+        metodo: 'recarga',
+        total: monto,
+        saldoAnterior: saldoAnterior,
+        saldoNuevo: nuevoSaldo,
+        fecha: new Date().toISOString()
+      };
+    } else if (estado.metodo === 'boleto') {
+      const total = calcularTotalBoletos();
+      const cantidad = Number(estado.boletosNormal || 0) + Number(estado.boletosReducida || 0);
+      resumen = {
+        metodo: 'boleto',
+        total: total,
+        cantidad: cantidad,
+        boletosNormal: Number(estado.boletosNormal || 0),
+        boletosReducida: Number(estado.boletosReducida || 0),
+        fecha: new Date().toISOString()
+      };
+    }
+
+    if (!resumen) {
+      irA('inicio');
+      return;
+    }
+
+    Datos.registrarTransaccion(resumen);
+    estado = Datos.limpiarOperacion();
+    irA('procesando');
+
+    temporizadorProceso = setTimeout(function () {
+      irA('exito');
+    }, 800);
+  }
+
+  function actualizarExito() {
+    const ultima = Datos.leer('ultimaTransaccion', null);
+    const subtitulo = document.getElementById('subtitulo-exito');
+    const resumenEl = document.getElementById('resumen-exito');
+
+    if (!ultima) {
+      if (subtitulo) subtitulo.textContent = 'Tu operación se completó correctamente.';
+      if (resumenEl) resumenEl.textContent = 'Saldo actual en tarjeta ****4521: ' + formatearDinero(Datos.obtenerSaldoTarjeta());
+      return;
+    }
+
+    if (ultima.metodo === 'recarga') {
+      if (subtitulo) subtitulo.textContent = 'Tu tarjeta fue recargada. Retírala del lector.';
+      if (resumenEl) {
+        resumenEl.textContent = 'Recarga: ' + formatearDinero(ultima.total) +
+          ' · Nuevo saldo en tarjeta ****4521: ' + formatearDinero(ultima.saldoNuevo);
+      }
+    } else {
+      if (subtitulo) subtitulo.textContent = 'Tus boletos están listos.';
+      if (resumenEl) {
+        const etiqueta = ultima.cantidad === 1 ? '1 boleto' : ultima.cantidad + ' boletos';
+        resumenEl.textContent = etiqueta + ' · Total pagado: ' + formatearDinero(ultima.total);
+      }
+    }
+  }
+
   function reiniciarOperacion() {
     if (temporizadorLectura) {
       clearTimeout(temporizadorLectura);
       temporizadorLectura = null;
     }
-    estado.metodo = null;
-    estado.montoRecarga = 0;
-    estado.tarjetaLeida = false;
+    if (temporizadorProceso) {
+      clearTimeout(temporizadorProceso);
+      temporizadorProceso = null;
+    }
+    estado = Datos.limpiarOperacion();
   }
 
   function mostrar(nombre) {
@@ -183,6 +296,10 @@ const Quiosco = (function () {
       actualizarPaso1();
     } else if (nombre === 'recarga') {
       iniciarLecturaTarjeta();
+    } else if (nombre === 'pago') {
+      actualizarPaso3Pago();
+    } else if (nombre === 'exito') {
+      actualizarExito();
     }
     const titulo = document.querySelector('section[data-pantalla="' + nombre + '"] h2');
     if (titulo) {
@@ -206,6 +323,7 @@ const Quiosco = (function () {
       btn.addEventListener('click', function () {
         estado.metodo = btn.dataset.metodo;
         estado.tarjetaLeida = false;
+        guardarEstado();
         actualizarPaso1();
       });
     });
@@ -214,6 +332,7 @@ const Quiosco = (function () {
       btn.addEventListener('click', function () {
         if (!estado.tarjetaLeida) return;
         estado.montoRecarga = Number(btn.dataset.monto);
+        guardarEstado();
         actualizarPaso2Recarga();
       });
     });
@@ -224,6 +343,8 @@ const Quiosco = (function () {
         const actual = pantallaDeLaUrl();
         if (actual === 'inicio' && estado.metodo === 'recarga') {
           irA('recarga');
+        } else if (actual === 'recarga' && estado.montoRecarga > 0) {
+          irA('pago');
         }
       });
     }
@@ -234,6 +355,8 @@ const Quiosco = (function () {
         const actual = pantallaDeLaUrl();
         if (actual === 'recarga') {
           irA('inicio');
+        } else if (actual === 'pago') {
+          irA(estado.metodo === 'boleto' ? 'boletos' : 'recarga');
         }
       });
     }
@@ -243,6 +366,19 @@ const Quiosco = (function () {
       btnCancelar.addEventListener('click', function () {
         reiniciarOperacion();
         actualizarPaso1();
+        irA('inicio');
+      });
+    }
+
+    const btnConfirmar = document.getElementById('btn-confirmar-pago');
+    if (btnConfirmar) {
+      btnConfirmar.addEventListener('click', confirmarPago);
+    }
+
+    const btnFinalizar = document.getElementById('btn-finalizar');
+    if (btnFinalizar) {
+      btnFinalizar.addEventListener('click', function () {
+        reiniciarOperacion();
         irA('inicio');
       });
     }
@@ -285,5 +421,5 @@ const Quiosco = (function () {
     mostrar(pantallaDeLaUrl());
   });
 
-  return { irA, estado };
+  return { irA };
 })();
