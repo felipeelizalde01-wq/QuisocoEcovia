@@ -23,15 +23,23 @@
   /* Tipografía */
   --font-family: "Inter", system-ui, -apple-system, Arial, Helvetica, sans-serif;
   --font-size-title: 28px;
+  --font-size-heading: 22px;
+  --font-size-amount: 42px;
   --font-size-body: 18px;
   --font-size-label: 16px;
+  --font-size-small: 16px;
+  --font-weight-regular: 400;
   --font-weight-bold: 700;
   --line-height-title: 1.25;
   --line-height-body: 1.5;
 
-  /* Radios */
+  /* Radios y bordes */
   --rounded-sm: 6px;
   --rounded-md: 10px;
+  --rounded-pill: 999px;
+  --border-thin: 1px;
+  --border-medium: 2px;
+  --border-focus: 3px;
 
   /* Espaciado */
   --space-xs: 4px;
@@ -40,7 +48,9 @@
   --space-lg: 24px;
   --space-xl: 32px;
   --touch-target: 48px;
-  --content-width: 1040px;
+  --content-width: 1080px;
+  --header-height: 76px;
+  --footer-height: 84px;
 
   /* Marco de celular (no se usa porque Vista: todas) y backdrop de modales */
   --color-frame: #102c48;
@@ -49,4 +59,15 @@
   --frame-height: 844px;
   --frame-border: 12px;
   --rounded-frame: 44px;
+}
+
+/* Ajuste de accesibilidad cognitiva (W3C COGA): texto más grande y espaciado cómodo */
+html[data-texto-grande="si"] {
+  --font-size-title: 34px;
+  --font-size-heading: 26px;
+  --font-size-amount: 48px;
+  --font-size-body: 21px;
+  --font-size-label: 19px;
+  --font-size-small: 18px;
+  --touch-target: 56px;
 }
