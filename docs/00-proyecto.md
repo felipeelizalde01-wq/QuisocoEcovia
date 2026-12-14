@@ -2,17 +2,17 @@
 
 ## Nombre de la aplicación
 
-TODO: el nombre que aparece en su Figma.
+Quiosco de Autoatención y Recarga Ecovía (Rediseño del Portal de Pago de la Ecovía de Quito)
 
 ## El problema
 
-TODO: en dos o tres frases, qué intenta hacer el usuario, dónde lo hace hoy y qué le cuesta. Es la "puerta de Norman" que eligieron en el Progreso 1.
+Actualmente, las máquinas dispensadoras y de recarga de tickets en la Ecovía de Quito actúan como "Puertas de Norman": su diseño físico y digital transmite señales confusas sobre cómo operar el sistema (términos técnicos como "QR Sencillo", falta de guía visual hacia el lector de tarjetas y botones de cancelación inconsistentes), generando brechas de ejecución y evaluación que derivan en pagos fallidos, frustración y largas filas en las estaciones. Nuestra propuesta es una interfaz táctil minimalista para quiosco público estructurada en un flujo lineal de 3 pasos lógicos: **1) Elegir Método → 2) Elegir Monto/Boletos → 3) Pagar**.
 
 ## La interfaz original
 
-- **Qué es:** TODO: sitio, app o máquina, con su enlace si existe.
-- **Tarea principal que evaluamos:** TODO: la tarea de las pruebas del P2 (por ejemplo, "reservar un cubículo para hoy").
-- **Captura:** TODO: subir a `docs/figma/original.png` y enlazarla aquí: `![Interfaz original](figma/original.png)`
+- **Qué es:** Máquinas dispensadoras y de recarga de primera generación / taquillas del Sistema Integrado de Transporte Metropolitano de Quito (Ecovía / Trolebús, evaluadas en estaciones como Río Coca; no tienen sitio web público, son terminales físicas en paradas).
+- **Tarea principal que evaluamos:** Tres tareas centrales medidas en el Progreso 2: **T1** (Comprar boleto único con tarifa normal de $0.35), **T2** (Recargar $20 en tarjeta) y **T3** (Cancelar operación desde el Paso 3).
+- **Captura:** No se incluyó fotografía de la máquina física original en el paquete de Figma (las 15 capturas del prototipo rediseñado están en `docs/figma/`). *(Si el equipo toma o agrega una foto de la máquina física, guardarla en `docs/figma/original.png` y enlazarla aquí).*
 
 ## Qué significa "funcionando" en este proyecto
 
@@ -26,4 +26,5 @@ Los cinco puntos del Progreso 3 (no se cambian):
 
 ## Fuera de alcance
 
-TODO: lo que deciden no construir (por ejemplo, inicio de sesión real o pagos), para que el agente no lo agregue.
+- Conexión a un lector NFC físico real, validador de efectivo físico y pasarela bancaria real del Municipio (HU10, marcada como *No esta vez* en el backlog): la lectura de tarjeta, el saldo y el cobro se simulan localmente usando `localStorage`.
+- Inicio de sesión de usuarios, base de datos externa y procesamiento de pagos reales.

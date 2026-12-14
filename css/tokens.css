@@ -1,21 +1,28 @@
 /* Variables de diseño. Salen de docs/DESIGN.md: si cambian un valor, cámbienlo en los dos.
    Los componentes usan estas variables; no escriban colores ni tamaños sueltos en estilos.css. */
 :root {
-  /* Colores */
-  --color-primary: #8f0000;
+  /* Colores principales (extraídos del Figma Ecovía) */
+  --color-primary: #0055b8;
+  --color-primary-hover: #004494;
+  --color-primary-soft: #eaf2fc;
+  --color-selected-card: #93c7ff;
   --color-on-primary: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-alt: #f6f1f1;
-  --color-on-surface: #222222;
-  --color-on-surface-muted: #555555;
-  --color-line: #cccccc;
-  --color-success: #2e7d32;
-  --color-error: #c62828;
-  --color-focus: #1565c0;
+  --color-surface-alt: #f5f7fa;
+  --color-on-surface: #102c48;
+  --color-on-surface-muted: #545454;
+  --color-line: #ced7df;
+  --color-disabled-bg: #e4e9ef;
+  --color-disabled-text: #64748b;
+  --color-success: #166534;
+  --color-success-soft: #eaf6ee;
+  --color-error: #b91c1c;
+  --color-error-soft: #fff2f2;
+  --color-focus: #0055b8;
 
   /* Tipografía */
-  --font-family: Arial, Helvetica, sans-serif;
-  --font-size-title: 24px;
+  --font-family: "Inter", system-ui, -apple-system, Arial, Helvetica, sans-serif;
+  --font-size-title: 28px;
   --font-size-body: 18px;
   --font-size-label: 16px;
   --font-weight-bold: 700;
@@ -23,8 +30,8 @@
   --line-height-body: 1.5;
 
   /* Radios */
-  --rounded-sm: 4px;
-  --rounded-md: 8px;
+  --rounded-sm: 6px;
+  --rounded-md: 10px;
 
   /* Espaciado */
   --space-xs: 4px;
@@ -32,12 +39,12 @@
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
-  --touch-target: 44px;
-  --content-width: 640px;
+  --touch-target: 48px;
+  --content-width: 1040px;
 
-  /* Marco de celular (solo con data-vista="celular", en pantallas anchas) */
-  --color-frame: #222222;
-  --color-backdrop: #e6e6e6;
+  /* Marco de celular (no se usa porque Vista: todas) y backdrop de modales */
+  --color-frame: #102c48;
+  --color-backdrop: #0f2944;
   --frame-width: 390px;
   --frame-height: 844px;
   --frame-border: 12px;

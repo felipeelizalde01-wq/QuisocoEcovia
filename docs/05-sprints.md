@@ -4,8 +4,8 @@ Un bloque por sprint. Lo actualiza el agente al terminar cada historia y lo revi
 
 ## Sprint 1 (semana 12)
 
-- **Objetivo:** TODO (el de `04-backlog.md`)
-- **Historias:** TODO
+- **Objetivo:** Construir el flujo funcional base (Paso 1, recarga estándar, compra de boleto y manejo de estado).
+- **Historias:** HU1 (Felipe Elizalde), HU2 (Matías Núñez), HU3 (Andrés Lorca), HU4 (Thomas Torres).
 
 ### Qué se hizo
 

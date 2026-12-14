@@ -1,13 +1,12 @@
-# Proyecto del Progreso 3 de HCI (UDLA)
+# Quiosco de Autoatención y Recarga Ecovía
 
-Plantilla para construir, por sprints y con ayuda de la IA, la aplicación web de su proyecto: la misma interfaz que evaluaron en el Progreso 1 y midieron en el Progreso 2, ahora funcionando.
+Proyecto del Progreso 3 de Interacción Humano-Computador (ISW1202 — UDLA). Aplicación web construida por sprints a partir de la evaluación del Progreso 1, la investigación del Progreso 2 y el prototipo de Figma del rediseño del portal de pago de la Ecovía.
 
-> Ejemplo completo (caso del cubículo de la biblioteca): [hci-proyecto-ejemplo](https://github.com/AndSanG/hci-proyecto-ejemplo), [ver publicado](https://andsang.github.io/hci-proyecto-ejemplo/)
+> Ejemplo de referencia del curso: [hci-proyecto-ejemplo](https://github.com/AndSanG/hci-proyecto-ejemplo), [ver publicado](https://andsang.github.io/hci-proyecto-ejemplo/)
 
-<!-- Al usar la plantilla, cambien el título por el nombre de su app y completen esta línea: -->
-**Equipo:** TODO: NRC, número de equipo e integrantes.
+**Equipo:** NRC 5447 — Equipo 02 — Felipe Elizalde Chiriboga, Andrés Lorca Tello, Matías Núñez Bonilla, Thomas Torres Roby.
 
-**URL:** TODO: su URL publicada
+**URL:** TODO: activar GitHub Pages (será https://felipeelizalde01-wq.github.io/QuisocoEcovia/)
 
 ## Qué va dónde
 
