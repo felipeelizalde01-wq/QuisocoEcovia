@@ -115,6 +115,55 @@
         <span>El lector de tarjetas está debajo de la pantalla.</span>
       </div>
     </section>
+
+    <!-- ==================== HU2: PASO 2 — RECARGA DE TARJETA ==================== -->
+    <section data-pantalla="recarga" aria-labelledby="titulo-recarga">
+      <div class="encabezado-pantalla">
+        <h2 id="titulo-recarga">Paso 2: Elige el monto de recarga</h2>
+        <p class="subtitulo">Selecciona un monto rápido para recargar tu tarjeta Ecovía.</p>
+      </div>
+
+      <!-- Indicador de visibilidad del estado del sistema (HU2) -->
+      <div class="banner-estado leyendo" id="banner-leyendo" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Leyendo tarjeta...</span>
+      </div>
+
+      <div class="banner-estado exito" id="banner-leida" role="status" aria-live="polite" hidden>
+        <span aria-hidden="true">✓</span>
+        <span id="texto-tarjeta-leida">Tarjeta ****4521 leída - Saldo: $0.50</span>
+      </div>
+
+      <!-- Cuadrícula 2x2 ordenada de izquierda a derecha (Grid of Equals, sin pestañas duplicadas) -->
+      <div class="cuadricula-montos" role="group" aria-label="Montos rápidos de recarga">
+        <button type="button" class="boton-monto" data-monto="2" aria-pressed="false" disabled>
+          <span>$2</span>
+          <span class="visto-monto" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="boton-monto" data-monto="5" aria-pressed="false" disabled>
+          <span>$5</span>
+          <span class="visto-monto" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="boton-monto" data-monto="10" aria-pressed="false" disabled>
+          <span>$10</span>
+          <span class="visto-monto" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="boton-monto" data-monto="20" aria-pressed="false" disabled>
+          <span>$20</span>
+          <span class="visto-monto" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
+      <div class="panel-resumen-recarga">
+        <div class="caja-subtotal-recarga">
+          <div>
+            <p class="etiqueta-fuerte">Monto a recargar</p>
+            <p class="texto-secundario" id="texto-saldo-despues">Saldo después de recargar: $0.50</p>
+          </div>
+          <span class="valor-resaltado" id="valor-monto-recarga">$0.00</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Barra inferior fija (Memoria Espacial: Atrás izquierda, Cancelar centro, Siguiente derecha) -->

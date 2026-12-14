@@ -2,10 +2,23 @@
    Cada pantalla es una <section data-pantalla="nombre"> en index.html. */
 
 const Quiosco = (function () {
-  // Estado en memoria para la sesión actual (HU1).
+  const SALDO_INICIAL = 0.5;
+  let temporizadorLectura = null;
+
+  // Estado de la operación actual en memoria.
   const estado = {
-    metodo: null
+    metodo: null,
+    montoRecarga: 0,
+    tarjetaLeida: false
   };
+
+  function formatearDinero(valor) {
+    return '$' + Number(valor || 0).toFixed(2);
+  }
+
+  function obtenerSaldoTarjeta() {
+    return Number(Datos.leer('saldoTarjeta', SALDO_INICIAL));
+  }
 
   function pantallas() {
     return Array.from(document.querySelectorAll('section[data-pantalla]'));
@@ -27,7 +40,6 @@ const Quiosco = (function () {
     }
   }
 
-  // Actualiza el indicador superior de pasos (1, 2, 3) y la barra inferior según la pantalla.
   function actualizarBarras(pantalla) {
     const listaPasos = document.getElementById('indicador-pasos');
     const barraInferior = document.getElementById('barra-inferior');
@@ -53,7 +65,6 @@ const Quiosco = (function () {
       barraInferior.hidden = pasoActual === 0;
     }
 
-    // HU1: En Paso 1 no se muestra el botón "Atrás" (dato de entrevista E3).
     if (btnAtras) {
       btnAtras.hidden = pantalla === 'inicio';
     }
@@ -62,6 +73,8 @@ const Quiosco = (function () {
       btnSiguiente.hidden = pantalla === 'pago';
       if (pantalla === 'inicio') {
         btnSiguiente.disabled = !estado.metodo;
+      } else if (pantalla === 'recarga') {
+        btnSiguiente.disabled = !estado.tarjetaLeida || estado.montoRecarga <= 0;
       }
     }
 
@@ -72,7 +85,8 @@ const Quiosco = (function () {
     const texto = document.getElementById('texto-ayuda');
     if (!texto) return;
     const mensajes = {
-      inicio: 'Paso 1: toca "Recargar tarjeta" o "Comprar boleto único" y luego presiona "Siguiente". El lector de tarjetas está debajo de la pantalla.'
+      inicio: 'Paso 1: toca "Recargar tarjeta" o "Comprar boleto único" y luego presiona "Siguiente". El lector de tarjetas está debajo de la pantalla.',
+      recarga: 'Paso 2: espera a que la tarjeta sea leída, elige un monto ($2, $5, $10 o $20) y toca "Siguiente".'
     };
     texto.textContent = mensajes[pantalla] || mensajes.inicio;
   }
@@ -89,6 +103,77 @@ const Quiosco = (function () {
     }
   }
 
+  // HU2: Simula la lectura de la tarjeta y habilita los montos $2, $5, $10 y $20.
+  function iniciarLecturaTarjeta() {
+    if (temporizadorLectura) {
+      clearTimeout(temporizadorLectura);
+      temporizadorLectura = null;
+    }
+    const bannerLeyendo = document.getElementById('banner-leyendo');
+    const bannerLeida = document.getElementById('banner-leida');
+    const botonesMonto = document.querySelectorAll('.boton-monto');
+
+    if (estado.tarjetaLeida) {
+      if (bannerLeyendo) bannerLeyendo.hidden = true;
+      if (bannerLeida) bannerLeida.hidden = false;
+      botonesMonto.forEach(function (b) { b.disabled = false; });
+      actualizarPaso2Recarga();
+      return;
+    }
+
+    if (bannerLeyendo) bannerLeyendo.hidden = false;
+    if (bannerLeida) bannerLeida.hidden = true;
+    botonesMonto.forEach(function (b) { b.disabled = true; });
+    actualizarPaso2Recarga();
+
+    temporizadorLectura = setTimeout(function () {
+      estado.tarjetaLeida = true;
+      if (bannerLeyendo) bannerLeyendo.hidden = true;
+      if (bannerLeida) bannerLeida.hidden = false;
+      botonesMonto.forEach(function (b) { b.disabled = false; });
+      actualizarPaso2Recarga();
+    }, 900);
+  }
+
+  function actualizarPaso2Recarga() {
+    const saldo = obtenerSaldoTarjeta();
+    const textoTarjeta = document.getElementById('texto-tarjeta-leida');
+    const textoDespues = document.getElementById('texto-saldo-despues');
+    const valorMonto = document.getElementById('valor-monto-recarga');
+
+    if (textoTarjeta) {
+      textoTarjeta.textContent = 'Tarjeta ****4521 leída - Saldo: ' + formatearDinero(saldo);
+    }
+    if (textoDespues) {
+      const nuevoSaldo = saldo + Number(estado.montoRecarga || 0);
+      textoDespues.textContent = 'Saldo después de recargar: ' + formatearDinero(nuevoSaldo);
+    }
+    if (valorMonto) {
+      valorMonto.textContent = formatearDinero(estado.montoRecarga);
+    }
+
+    document.querySelectorAll('.boton-monto').forEach(function (btn) {
+      const elegido = Number(btn.dataset.monto) === Number(estado.montoRecarga);
+      btn.classList.toggle('seleccionado', elegido);
+      btn.setAttribute('aria-pressed', elegido ? 'true' : 'false');
+    });
+
+    const btnSiguiente = document.getElementById('btn-siguiente');
+    if (btnSiguiente && pantallaDeLaUrl() === 'recarga') {
+      btnSiguiente.disabled = !estado.tarjetaLeida || estado.montoRecarga <= 0;
+    }
+  }
+
+  function reiniciarOperacion() {
+    if (temporizadorLectura) {
+      clearTimeout(temporizadorLectura);
+      temporizadorLectura = null;
+    }
+    estado.metodo = null;
+    estado.montoRecarga = 0;
+    estado.tarjetaLeida = false;
+  }
+
   function mostrar(nombre) {
     pantallas().forEach(function (s) {
       s.classList.toggle('activa', s.dataset.pantalla === nombre);
@@ -96,6 +181,8 @@ const Quiosco = (function () {
     actualizarBarras(nombre);
     if (nombre === 'inicio') {
       actualizarPaso1();
+    } else if (nombre === 'recarga') {
+      iniciarLecturaTarjeta();
     }
     const titulo = document.querySelector('section[data-pantalla="' + nombre + '"] h2');
     if (titulo) {
@@ -105,7 +192,6 @@ const Quiosco = (function () {
     window.scrollTo(0, 0);
   }
 
-  // Modo de accesibilidad cognitiva (W3C COGA): texto más grande guardado en localStorage.
   function aplicarAccesibilidad() {
     const grande = Datos.leer('textoGrande', false);
     document.documentElement.dataset.textoGrande = grande ? 'si' : 'no';
@@ -119,14 +205,43 @@ const Quiosco = (function () {
     document.querySelectorAll('.tarjeta-metodo').forEach(function (btn) {
       btn.addEventListener('click', function () {
         estado.metodo = btn.dataset.metodo;
+        estado.tarjetaLeida = false;
         actualizarPaso1();
       });
     });
 
+    document.querySelectorAll('.boton-monto').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!estado.tarjetaLeida) return;
+        estado.montoRecarga = Number(btn.dataset.monto);
+        actualizarPaso2Recarga();
+      });
+    });
+
+    const btnSiguiente = document.getElementById('btn-siguiente');
+    if (btnSiguiente) {
+      btnSiguiente.addEventListener('click', function () {
+        const actual = pantallaDeLaUrl();
+        if (actual === 'inicio' && estado.metodo === 'recarga') {
+          irA('recarga');
+        }
+      });
+    }
+
+    const btnAtras = document.getElementById('btn-atras');
+    if (btnAtras) {
+      btnAtras.addEventListener('click', function () {
+        const actual = pantallaDeLaUrl();
+        if (actual === 'recarga') {
+          irA('inicio');
+        }
+      });
+    }
+
     const btnCancelar = document.getElementById('btn-cancelar');
     if (btnCancelar) {
       btnCancelar.addEventListener('click', function () {
-        estado.metodo = null;
+        reiniciarOperacion();
         actualizarPaso1();
         irA('inicio');
       });
